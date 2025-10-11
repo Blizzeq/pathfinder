@@ -370,7 +370,7 @@ export const ControlPanel: React.FC = () => {
                   onClick={stopAlgorithm}
                   variant="destructive"
                   size="sm"
-                  className="h-9 text-xs font-semibold shadow-md hover:shadow-lg transition-shadow"
+                  className="h-9 text-xs font-semibold shadow-md hover:shadow-lg transition-shadow bg-red-600 hover:bg-red-700 text-white border-red-600"
                 >
                   <Square className="w-4 h-4 mr-1" />
                   Stop
