@@ -199,9 +199,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   updateNode: (row, col, updates) => {
     const { grid } = get();
-    const newGrid = cloneGrid(grid);
-    if (row >= 0 && row < newGrid.length && col >= 0 && col < newGrid[0].length) {
-      newGrid[row][col] = { ...newGrid[row][col], ...updates };
+    // Shallow clone only the affected row instead of entire grid
+    if (row >= 0 && row < grid.length && col >= 0 && col < grid[0].length) {
+      const newGrid = [...grid];
+      newGrid[row] = [...grid[row]];
+      newGrid[row][col] = { ...grid[row][col], ...updates };
       set({ grid: newGrid });
     }
   },

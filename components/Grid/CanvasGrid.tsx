@@ -1,27 +1,42 @@
 "use client";
 
-import React, { useRef, useEffect, useCallback, useState } from "react";
+import React, { useRef, useEffect, useCallback, useState, useMemo } from "react";
 import { useGameStore } from "@/lib/store/useGameStore";
-import PF from "pathfinding";
 
 const CELL_SIZE = 20;
 const CELL_GAP = 1;
 
-// Colors
-const COLORS = {
-  empty: "#1e293b",
-  wall: "#cbd5e1",
-  start: "#22c55e",
-  end: "#ef4444",
-  waypoint: "#a855f7",
-  visited: "#3b82f6",
-  path: "#4ade80",
-  weighted: "#facc15",
-  grid: "#334155",
+// Helper to get computed CSS variable color
+const getCSSColor = (varName: string): string => {
+  if (typeof window === 'undefined') return '#000000';
+  const value = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  return value;
 };
 
-// Helper function to darken a color based on visit count
+// Function to get current theme colors (will be called dynamically)
+const getColors = () => ({
+  empty: getCSSColor('--color-node-empty') || '#1e293b',
+  wall: getCSSColor('--color-node-wall') || '#cbd5e1',
+  start: getCSSColor('--color-node-start') || '#22c55e',
+  end: getCSSColor('--color-node-end') || '#ef4444',
+  waypoint: getCSSColor('--color-node-waypoint') || '#a855f7',
+  visited: getCSSColor('--color-node-visited') || '#3b82f6',
+  path: getCSSColor('--color-node-path') || '#4ade80',
+  weighted: getCSSColor('--color-node-weighted') || '#facc15',
+  grid: getCSSColor('--color-canvas-bg') || '#0f172a',
+});
+
+// Cache for darkened colors (key: "color-visitCount")
+const darkenColorCache = new Map<string, string>();
+
+// Helper function to darken a color based on visit count (with cache)
 const darkenColor = (hexColor: string, visitCount: number): string => {
+  const cacheKey = `${hexColor}-${visitCount}`;
+
+  if (darkenColorCache.has(cacheKey)) {
+    return darkenColorCache.get(cacheKey)!;
+  }
+
   // Remove # if present
   const hex = hexColor.replace("#", "");
 
@@ -43,7 +58,9 @@ const darkenColor = (hexColor: string, visitCount: number): string => {
     return hex.length === 1 ? "0" + hex : hex;
   };
 
-  return `#${toHex(newR)}${toHex(newG)}${toHex(newB)}`;
+  const result = `#${toHex(newR)}${toHex(newG)}${toHex(newB)}`;
+  darkenColorCache.set(cacheKey, result);
+  return result;
 };
 
 export const CanvasGrid: React.FC = () => {
@@ -69,6 +86,16 @@ export const CanvasGrid: React.FC = () => {
 
   const [isDrawing, setIsDrawing] = useState(false);
   const [lastCell, setLastCell] = useState<{ row: number; col: number } | null>(null);
+  const lastMoveTime = useRef<number>(0);
+
+  // Pre-compute waypoint map for O(1) lookup
+  const waypointMap = useMemo(() => {
+    const map = new Map<string, number>();
+    waypoints.forEach((wp, index) => {
+      map.set(`${wp.row},${wp.col}`, index);
+    });
+    return map;
+  }, [waypoints]);
 
   // Calculate canvas size based on container
   useEffect(() => {
@@ -93,6 +120,12 @@ export const CanvasGrid: React.FC = () => {
     Math.floor(canvasSize.height / rows) - CELL_GAP
   );
 
+  // Cache computed font strings
+  const fontCache = useMemo(() => ({
+    startEnd: `bold ${Math.max(cellSize * 0.6, 10)}px Arial`,
+    waypoint: `bold ${Math.max(cellSize * 0.5, 8)}px Arial`,
+  }), [cellSize]);
+
   // Draw grid
   const drawGrid = useCallback(() => {
     const canvas = canvasRef.current;
@@ -100,6 +133,9 @@ export const CanvasGrid: React.FC = () => {
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+
+    // Get current theme colors
+    const COLORS = getColors();
 
     // Clear canvas
     ctx.fillStyle = COLORS.grid;
@@ -147,7 +183,7 @@ export const CanvasGrid: React.FC = () => {
         // Draw icon for start/end/waypoint
         if (node.type === "start" || node.type === "end") {
           ctx.fillStyle = "#ffffff";
-          ctx.font = `bold ${Math.max(cellSize * 0.6, 10)}px Arial`;
+          ctx.font = fontCache.startEnd;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(
@@ -156,11 +192,11 @@ export const CanvasGrid: React.FC = () => {
             y + cellSize / 2
           );
         } else if (node.type === "waypoint") {
-          // Find waypoint index
-          const waypointIndex = waypoints.findIndex(w => w.row === row && w.col === col);
-          if (waypointIndex !== -1) {
+          // Find waypoint index using O(1) map lookup
+          const waypointIndex = waypointMap.get(`${row},${col}`);
+          if (waypointIndex !== undefined) {
             ctx.fillStyle = "#ffffff";
-            ctx.font = `bold ${Math.max(cellSize * 0.5, 8)}px Arial`;
+            ctx.font = fontCache.waypoint;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(
@@ -172,11 +208,25 @@ export const CanvasGrid: React.FC = () => {
         }
       }
     }
-  }, [grid, rows, cols, cellSize, canvasSize, waypoints]);
+  }, [grid, rows, cols, cellSize, canvasSize, waypointMap, fontCache]);
 
   // Redraw when grid changes
   useEffect(() => {
     drawGrid();
+  }, [drawGrid]);
+
+  // Re-render on theme change
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      drawGrid();
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+
+    return () => observer.disconnect();
   }, [drawGrid]);
 
   // Convert canvas coordinates to grid coordinates
@@ -301,6 +351,11 @@ export const CanvasGrid: React.FC = () => {
     (e: React.MouseEvent) => {
       if (!isDrawing) return;
 
+      // Throttle to 60fps (16ms) for better performance
+      const now = performance.now();
+      if (now - lastMoveTime.current < 16) return;
+      lastMoveTime.current = now;
+
       const coords = getGridCoordinates(e.clientX, e.clientY);
       if (!coords) return;
 
@@ -336,7 +391,7 @@ export const CanvasGrid: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="w-full h-full flex items-center justify-center relative bg-slate-900"
+      className="w-full h-full flex items-center justify-center relative p-4"
     >
       <canvas
         ref={canvasRef}
@@ -346,7 +401,7 @@ export const CanvasGrid: React.FC = () => {
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
-        className={`rounded-lg shadow-2xl ${isRunning ? "cursor-not-allowed" : "cursor-crosshair"}`}
+        className={`rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] border border-border/20 ${isRunning ? "cursor-not-allowed" : "cursor-crosshair"}`}
         style={{ imageRendering: "crisp-edges" }}
       />
     </div>

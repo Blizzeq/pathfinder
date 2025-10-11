@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useGameStore } from "@/lib/store/useGameStore";
 import { ALGORITHM_INFO } from "@/lib/utils/constants";
 import { CheckCircle2, XCircle, TrendingUp, TrendingDown } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export const AlgorithmInfo: React.FC = () => {
   const { selectedAlgorithm } = useGameStore();
@@ -13,12 +14,21 @@ export const AlgorithmInfo: React.FC = () => {
   if (!info) return null;
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="border-border/50 bg-card/50 backdrop-blur-sm shadow-lg">
+      <CardHeader className="pb-3">
         <CardTitle className="text-lg">{info.name}</CardTitle>
         <CardDescription>{info.description}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 pt-0">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={selectedAlgorithm}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.3 }}
+            className="space-y-4"
+          >
         {/* Complexity */}
         <div className="space-y-2">
           <h4 className="text-sm font-semibold">Complexity</h4>
@@ -92,6 +102,8 @@ export const AlgorithmInfo: React.FC = () => {
             ))}
           </ul>
         </div>
+          </motion.div>
+        </AnimatePresence>
       </CardContent>
     </Card>
   );

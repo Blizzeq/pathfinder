@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
@@ -11,6 +11,7 @@ import { Play, RotateCcw, Trash2, Shuffle, Grid3x3, Square } from "lucide-react"
 import type { Algorithm, DrawTool, Heuristic, MazeAlgorithm } from "@/types";
 import { ALGORITHM_INFO } from "@/lib/utils/constants";
 import { generateMaze } from "@/lib/maze";
+import { motion } from "framer-motion";
 
 // Key algorithms only - those that differ significantly
 const KEY_ALGORITHMS: Algorithm[] = ["astar", "dijkstra", "bfs", "greedy"];
@@ -63,6 +64,9 @@ export const ControlPanel: React.FC = () => {
       let allPathNodes: any[] = [];
       let totalSuccess = true;
 
+      // Use Set for O(1) duplicate checking
+      const visitedNodesSet = new Set<string>();
+
       // Run algorithm for each segment
       for (let i = 0; i < pointsToVisit.length - 1; i++) {
         if (useGameStore.getState().shouldStop) break;
@@ -88,11 +92,14 @@ export const ControlPanel: React.FC = () => {
           break;
         }
 
-        // Collect nodes (avoid duplicates at waypoints)
-        const visitedToAdd = result.visitedNodes.filter(
-          node => !allVisitedNodes.some(v => v.row === node.row && v.col === node.col)
-        );
-        allVisitedNodes = [...allVisitedNodes, ...visitedToAdd];
+        // Collect nodes (avoid duplicates at waypoints using Set - O(n) instead of O(n²))
+        for (const node of result.visitedNodes) {
+          const key = `${node.row},${node.col}`;
+          if (!visitedNodesSet.has(key)) {
+            visitedNodesSet.add(key);
+            allVisitedNodes.push(node);
+          }
+        }
 
         // For path, remove first node if it's a duplicate waypoint (except for first segment)
         const pathToAdd = i > 0 ? result.path.slice(1) : result.path;
@@ -113,22 +120,6 @@ export const ControlPanel: React.FC = () => {
 
       // Animate the visualization using updateNode
       const animateVisualization = async () => {
-        // Count visits for each position
-        const visitCounter = new Map<string, number>();
-        const pathVisitCounter = new Map<string, number>();
-
-        // Count how many times each node is visited
-        for (const node of allVisitedNodes) {
-          const key = `${node.row},${node.col}`;
-          visitCounter.set(key, (visitCounter.get(key) || 0) + 1);
-        }
-
-        // Count how many times each node is in path
-        for (const node of allPathNodes) {
-          const key = `${node.row},${node.col}`;
-          pathVisitCounter.set(key, (pathVisitCounter.get(key) || 0) + 1);
-        }
-
         // Animate visited nodes
         const visitedPositionCounter = new Map<string, number>();
         for (let i = 0; i < allVisitedNodes.length; i++) {
@@ -210,22 +201,23 @@ export const ControlPanel: React.FC = () => {
     });
   }, [grid, clearPath, updateNode]);
 
-  const tools: { value: DrawTool; label: string; icon: string; key: string }[] = [
-    { value: "start", label: "Start", icon: "S", key: "S" },
-    { value: "end", label: "End", icon: "E", key: "E" },
-    { value: "waypoint", label: "Waypoint", icon: "●", key: "P" },
-    { value: "wall", label: "Wall", icon: "▓", key: "W" },
-    { value: "weighted", label: "Weight", icon: "▲", key: "T" },
-    { value: "eraser", label: "Erase", icon: "✕", key: "X" },
-  ];
+  // Memoize tools array to prevent memory leak in keyboard shortcuts
+  const tools = useMemo(() => [
+    { value: "start" as DrawTool, label: "Start", icon: "S", key: "S" },
+    { value: "end" as DrawTool, label: "End", icon: "E", key: "E" },
+    { value: "waypoint" as DrawTool, label: "Waypoint", icon: "●", key: "P" },
+    { value: "wall" as DrawTool, label: "Wall", icon: "▓", key: "W" },
+    { value: "weighted" as DrawTool, label: "Weight", icon: "▲", key: "T" },
+    { value: "eraser" as DrawTool, label: "Erase", icon: "✕", key: "X" },
+  ], []);
 
-  const gridSizes = [
+  const gridSizes = useMemo(() => [
     { label: "Small (15×30)", rows: 15, cols: 30 },
     { label: "Medium (20×40)", rows: 20, cols: 40 },
     { label: "Large (30×60)", rows: 30, cols: 60 },
     { label: "XL (40×80)", rows: 40, cols: 80 },
     { label: "XXL (50×100)", rows: 50, cols: 100 },
-  ];
+  ], []);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -243,12 +235,17 @@ export const ControlPanel: React.FC = () => {
 
     window.addEventListener("keydown", handleKeyPress);
     return () => window.removeEventListener("keydown", handleKeyPress);
-  }, [isRunning, setCurrentTool]);
+  }, [isRunning, setCurrentTool, tools]);
 
   return (
-    <Card className="w-full">
-      <CardContent className="p-3">
-        <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
+    <motion.div
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+    >
+      <Card className="w-full border-border/50 bg-card/50 backdrop-blur-sm shadow-lg">
+        <CardContent className="p-3">
+          <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
           {/* Drawing Tools */}
           <div className="space-y-1">
             <label className="text-xs font-medium">Tools</label>
@@ -260,13 +257,17 @@ export const ControlPanel: React.FC = () => {
                   size="sm"
                   onClick={() => setCurrentTool(tool.value)}
                   disabled={isRunning}
-                  className="justify-between h-8 text-xs"
+                  className={`justify-between h-8 text-xs transition-all ${
+                    currentTool === tool.value
+                      ? "bg-green-600 hover:bg-green-700 text-white border-green-600 shadow-md shadow-green-500/30 ring-2 ring-green-400/20"
+                      : "hover:bg-muted/50 hover:border-green-500/30"
+                  }`}
                 >
                   <span className="flex items-center">
                     <span className="mr-1">{tool.icon}</span>
                     {tool.label}
                   </span>
-                  <kbd className="ml-auto text-[10px] opacity-60 font-mono">{tool.key}</kbd>
+                  <kbd className={`ml-auto text-[10px] font-mono ${currentTool === tool.value ? "opacity-80" : "opacity-60"}`}>{tool.key}</kbd>
                 </Button>
               ))}
             </div>
@@ -359,9 +360,9 @@ export const ControlPanel: React.FC = () => {
                   onClick={handleRunAlgorithm}
                   disabled={!startPoint || !endPoint}
                   size="sm"
-                  className="h-8 text-xs"
+                  className="h-9 text-xs font-semibold shadow-md hover:shadow-lg transition-shadow bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white"
                 >
-                  <Play className="w-3 h-3 mr-1" />
+                  <Play className="w-4 h-4 mr-1" />
                   Start
                 </Button>
               ) : (
@@ -369,9 +370,9 @@ export const ControlPanel: React.FC = () => {
                   onClick={stopAlgorithm}
                   variant="destructive"
                   size="sm"
-                  className="h-8 text-xs"
+                  className="h-9 text-xs font-semibold shadow-md hover:shadow-lg transition-shadow"
                 >
-                  <Square className="w-3 h-3 mr-1" />
+                  <Square className="w-4 h-4 mr-1" />
                   Stop
                 </Button>
               )}
@@ -381,10 +382,10 @@ export const ControlPanel: React.FC = () => {
                 disabled={isRunning}
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs"
+                className="h-8 text-xs hover:bg-muted/50"
               >
                 <RotateCcw className="w-3 h-3 mr-1" />
-                Clear
+                Clear Path
               </Button>
             </div>
           </div>
@@ -478,5 +479,6 @@ export const ControlPanel: React.FC = () => {
         </div>
       </CardContent>
     </Card>
+    </motion.div>
   );
 };

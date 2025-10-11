@@ -4,36 +4,41 @@ import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useGameStore } from "@/lib/store/useGameStore";
 import { Clock, Activity, Route, Target } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export const Statistics: React.FC = () => {
   const { currentResult } = useGameStore();
 
-  if (!currentResult) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Statistics</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Run an algorithm to see statistics
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
   const efficiency =
-    currentResult.pathLength > 0
+    currentResult && currentResult.pathLength > 0
       ? ((currentResult.pathLength / currentResult.nodesExplored) * 100).toFixed(1)
       : "0";
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="border-border/50 bg-card/50 backdrop-blur-sm shadow-lg">
+      <CardHeader className="pb-3">
         <CardTitle className="text-lg">Statistics</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 pt-0">
+        <AnimatePresence mode="wait">
+          {!currentResult ? (
+            <motion.p
+              key="empty"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="text-sm text-muted-foreground"
+            >
+              Run an algorithm to see statistics
+            </motion.p>
+          ) : (
+            <motion.div
+              key="stats"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="space-y-4"
+            >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Activity className="w-4 h-4 text-primary" />
@@ -82,6 +87,9 @@ export const Statistics: React.FC = () => {
             </span>
           </div>
         </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </CardContent>
     </Card>
   );
