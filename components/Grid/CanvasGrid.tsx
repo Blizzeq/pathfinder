@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect, useCallback, useState, useMemo } from "react";
 import { useGameStore } from "@/lib/store/useGameStore";
+import type { GridNode } from "@/types";
 
 const CELL_SIZE = 20;
 const CELL_GAP = 1;
@@ -68,6 +69,11 @@ export const CanvasGrid: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [canvasSize, setCanvasSize] = useState({ width: 800, height: 600 });
 
+  // Track previous grid state for dirty cell detection (lightweight comparison)
+  const prevGridStateRef = useRef<Map<string, string>>(new Map());
+  const animationFrameRef = useRef<number | null>(null);
+  const needsRedraw = useRef<boolean>(true);
+
   const {
     grid,
     rows,
@@ -126,119 +132,196 @@ export const CanvasGrid: React.FC = () => {
     waypoint: `bold ${Math.max(cellSize * 0.5, 8)}px Arial`,
   }), [cellSize]);
 
-  // Draw grid
-  const drawGrid = useCallback(() => {
+  // Helper to draw a single cell
+  const drawCell = useCallback((
+    ctx: CanvasRenderingContext2D,
+    row: number,
+    col: number,
+    COLORS: ReturnType<typeof getColors>,
+    offsetX: number,
+    offsetY: number,
+    borderColor: string,
+    heavyBorderColor: string
+  ) => {
+    const node = grid[row][col];
+    const x = offsetX + col * (cellSize + CELL_GAP);
+    const y = offsetY + row * (cellSize + CELL_GAP);
+
+    // Determine color with darkening for multiple visits
+    let color = COLORS.empty;
+    if (node.type === "wall") color = COLORS.wall;
+    else if (node.type === "start") color = COLORS.start;
+    else if (node.type === "end") color = COLORS.end;
+    else if (node.type === "waypoint") color = COLORS.waypoint;
+    else if (node.type === "weighted") color = COLORS.weighted;
+    else if (node.isPath) {
+      color = COLORS.path;
+      if (node.pathVisitCount && node.pathVisitCount > 1) {
+        color = darkenColor(COLORS.path, node.pathVisitCount);
+      }
+    }
+    else if (node.isVisited) {
+      color = COLORS.visited;
+      if (node.visitCount && node.visitCount > 1) {
+        color = darkenColor(COLORS.visited, node.visitCount);
+      }
+    }
+
+    // Draw cell with rounded corners
+    ctx.fillStyle = color;
+    const radius = Math.min(2, cellSize * 0.1);
+    ctx.beginPath();
+    ctx.roundRect(x, y, cellSize, cellSize, radius);
+    ctx.fill();
+
+    // Draw cell border for better visibility
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+
+    // Draw heavier border for special cells
+    if (node.type === "start" || node.type === "end" || node.type === "waypoint" || node.type === "wall") {
+      ctx.strokeStyle = heavyBorderColor;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    // Draw icon for start/end/waypoint
+    if (node.type === "start" || node.type === "end") {
+      ctx.fillStyle = "#ffffff";
+      ctx.font = fontCache.startEnd;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(
+        node.type === "start" ? "S" : "E",
+        x + cellSize / 2,
+        y + cellSize / 2
+      );
+    } else if (node.type === "waypoint") {
+      const waypointIndex = waypointMap.get(`${row},${col}`);
+      if (waypointIndex !== undefined) {
+        ctx.fillStyle = "#ffffff";
+        ctx.font = fontCache.waypoint;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(
+          String(waypointIndex + 1),
+          x + cellSize / 2,
+          y + cellSize / 2
+        );
+      }
+    }
+  }, [grid, cellSize, waypointMap, fontCache]);
+
+  // Draw grid with intelligent dirty cell detection
+  const drawGrid = useCallback((forceFullRedraw = false) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", {
+      alpha: false,
+      desynchronized: true  // Better performance for animations
+    });
     if (!ctx) return;
 
-    // Get current theme colors
     const COLORS = getColors();
-
-    // Clear canvas
-    ctx.fillStyle = COLORS.grid;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Center the grid
     const gridWidth = cols * (cellSize + CELL_GAP);
     const gridHeight = rows * (cellSize + CELL_GAP);
     const offsetX = Math.floor((canvas.width - gridWidth) / 2);
     const offsetY = Math.floor((canvas.height - gridHeight) / 2);
 
-    // Determine if dark mode for border colors
     const isDark = document.documentElement.classList.contains('dark');
     const borderColor = isDark ? 'rgba(100, 116, 139, 0.3)' : 'rgba(148, 163, 184, 0.4)';
     const heavyBorderColor = isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(100, 116, 139, 0.6)';
 
-    // Draw cells
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        const node = grid[row][col];
-        const x = offsetX + col * (cellSize + CELL_GAP);
-        const y = offsetY + row * (cellSize + CELL_GAP);
+    // Helper to create a lightweight cell signature for comparison
+    const getCellSignature = (node: GridNode) => {
+      return `${node.type}|${node.isVisited ? 1 : 0}|${node.isPath ? 1 : 0}|${node.visitCount || 0}|${node.pathVisitCount || 0}`;
+    };
 
-        // Determine color with darkening for multiple visits
-        let color = COLORS.empty;
-        if (node.type === "wall") color = COLORS.wall;
-        else if (node.type === "start") color = COLORS.start;
-        else if (node.type === "end") color = COLORS.end;
-        else if (node.type === "waypoint") color = COLORS.waypoint;
-        else if (node.type === "weighted") color = COLORS.weighted;
-        else if (node.isPath) {
-          color = COLORS.path;
-          // Darken path color based on visit count
-          if (node.pathVisitCount && node.pathVisitCount > 1) {
-            color = darkenColor(COLORS.path, node.pathVisitCount);
-          }
+    // Full redraw on first render or force
+    if (forceFullRedraw || prevGridStateRef.current.size === 0) {
+      // Clear canvas with background
+      ctx.fillStyle = COLORS.grid;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw all cells and store their state
+      prevGridStateRef.current.clear();
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          drawCell(ctx, row, col, COLORS, offsetX, offsetY, borderColor, heavyBorderColor);
+          const key = `${row},${col}`;
+          prevGridStateRef.current.set(key, getCellSignature(grid[row][col]));
         }
-        else if (node.isVisited) {
-          color = COLORS.visited;
-          // Darken visited color based on visit count
-          if (node.visitCount && node.visitCount > 1) {
-            color = darkenColor(COLORS.visited, node.visitCount);
-          }
-        }
+      }
+    } else {
+      // Incremental update - only redraw changed cells
+      const newState = new Map<string, string>();
 
-        // Draw cell with rounded corners
-        ctx.fillStyle = color;
-        const radius = Math.min(2, cellSize * 0.1);
-        ctx.beginPath();
-        ctx.roundRect(x, y, cellSize, cellSize, radius);
-        ctx.fill();
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const key = `${row},${col}`;
+          const currentNode = grid[row][col];
+          const currentSignature = getCellSignature(currentNode);
+          const prevSignature = prevGridStateRef.current.get(key);
 
-        // Draw cell border for better visibility
-        ctx.strokeStyle = borderColor;
-        ctx.lineWidth = 0.5;
-        ctx.stroke();
+          newState.set(key, currentSignature);
 
-        // Draw heavier border for special cells
-        if (node.type === "start" || node.type === "end" || node.type === "waypoint" || node.type === "wall") {
-          ctx.strokeStyle = heavyBorderColor;
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-        }
+          // Check if cell changed
+          if (currentSignature !== prevSignature) {
+            // Clear cell area with background color first
+            const x = offsetX + col * (cellSize + CELL_GAP);
+            const y = offsetY + row * (cellSize + CELL_GAP);
+            ctx.fillStyle = COLORS.grid;
+            ctx.fillRect(x - 1, y - 1, cellSize + 2, cellSize + 2);
 
-        // Draw icon for start/end/waypoint
-        if (node.type === "start" || node.type === "end") {
-          ctx.fillStyle = "#ffffff";
-          ctx.font = fontCache.startEnd;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(
-            node.type === "start" ? "S" : "E",
-            x + cellSize / 2,
-            y + cellSize / 2
-          );
-        } else if (node.type === "waypoint") {
-          // Find waypoint index using O(1) map lookup
-          const waypointIndex = waypointMap.get(`${row},${col}`);
-          if (waypointIndex !== undefined) {
-            ctx.fillStyle = "#ffffff";
-            ctx.font = fontCache.waypoint;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(
-              String(waypointIndex + 1),
-              x + cellSize / 2,
-              y + cellSize / 2
-            );
+            // Redraw this cell
+            drawCell(ctx, row, col, COLORS, offsetX, offsetY, borderColor, heavyBorderColor);
           }
         }
       }
-    }
-  }, [grid, rows, cols, cellSize, canvasSize, waypointMap, fontCache]);
 
-  // Redraw when grid changes
+      // Update state reference
+      prevGridStateRef.current = newState;
+    }
+  }, [grid, rows, cols, cellSize, canvasSize, drawCell]);
+
+  // Redraw when grid changes using requestAnimationFrame for smooth rendering
   useEffect(() => {
-    drawGrid();
+    needsRedraw.current = true;
+
+    // Cancel any pending animation frame
+    if (animationFrameRef.current !== null) {
+      cancelAnimationFrame(animationFrameRef.current);
+    }
+
+    // Schedule redraw with requestAnimationFrame
+    animationFrameRef.current = requestAnimationFrame(() => {
+      if (needsRedraw.current) {
+        drawGrid();
+        needsRedraw.current = false;
+      }
+    });
+
+    return () => {
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
   }, [drawGrid]);
 
   // Re-render on theme change
   useEffect(() => {
     const observer = new MutationObserver(() => {
-      drawGrid();
+      // Force full redraw on theme change
+      needsRedraw.current = true;
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+      animationFrameRef.current = requestAnimationFrame(() => {
+        drawGrid(true); // Force full redraw
+        needsRedraw.current = false;
+      });
     });
 
     observer.observe(document.documentElement, {
