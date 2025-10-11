@@ -6,8 +6,13 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Pathfinder - Interactive Algorithm Visualizer",
-  description: "Visualize pathfinding algorithms like A*, Dijkstra, BFS, and more with interactive maps and beautiful animations",
+  title: "Pathfinder - Algorithm Visualizer",
+  description: "Interactive pathfinding visualizer with multiple algorithms (A*, Dijkstra, BFS, DFS, Greedy Best-First, Bidirectional), waypoint support, maze generators, and real-time algorithm comparison.",
+  authors: [{ name: "Jakub Krasuski" }],
+  keywords: ["pathfinding", "algorithm visualizer", "A*", "Dijkstra", "BFS", "DFS", "maze generator"],
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({
