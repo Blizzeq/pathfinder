@@ -123,7 +123,18 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   setGridSize: (rows, cols) => {
     const newGrid = createGrid(rows, cols);
-    set({ rows, cols, grid: newGrid, startPoint: null, endPoint: null, waypoints: [] });
+    set({
+      rows,
+      cols,
+      grid: newGrid,
+      startPoint: null,
+      endPoint: null,
+      waypoints: [],
+      currentResult: null,
+      comparisonResults: new Map(),
+      history: [],
+      historyIndex: -1,
+    });
   },
 
   resetGrid: () => {

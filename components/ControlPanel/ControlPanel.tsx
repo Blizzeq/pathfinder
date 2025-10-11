@@ -469,7 +469,7 @@ export const ControlPanel: React.FC = () => {
                 disabled={isRunning}
                 variant="destructive"
                 size="sm"
-                className="h-8 text-xs"
+                className="h-8 text-xs bg-red-600 hover:bg-red-700 text-white font-semibold shadow-md border-red-600"
               >
                 <Trash2 className="w-3 h-3 mr-1" />
                 Reset

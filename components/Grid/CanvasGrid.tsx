@@ -67,7 +67,7 @@ const darkenColor = (hexColor: string, visitCount: number): string => {
 export const CanvasGrid: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [canvasSize, setCanvasSize] = useState({ width: 800, height: 600 });
+  const [canvasSize, setCanvasSize] = useState({ width: 1600, height: 900 });
 
   // Track previous grid state for dirty cell detection (lightweight comparison)
   const prevGridStateRef = useRef<Map<string, string>>(new Map());
@@ -109,16 +109,36 @@ export const CanvasGrid: React.FC = () => {
       if (!containerRef.current) return;
 
       const container = containerRef.current;
-      const width = container.clientWidth;
-      const height = container.clientHeight;
+      const width = container.clientWidth - 32; // Account for padding
+      const height = container.clientHeight - 32;
 
       setCanvasSize({ width, height });
+
+      // Force full redraw on size change
+      prevGridStateRef.current.clear();
+      needsRedraw.current = true;
     };
 
     updateSize();
     window.addEventListener("resize", updateSize);
+
+    // Also update on next frame to ensure proper initialization
+    requestAnimationFrame(updateSize);
+
     return () => window.removeEventListener("resize", updateSize);
   }, []);
+
+  // Clear canvas cache when grid size changes
+  useEffect(() => {
+    prevGridStateRef.current.clear();
+    needsRedraw.current = true;
+  }, [rows, cols]);
+
+  // Force full redraw when canvas size changes
+  useEffect(() => {
+    prevGridStateRef.current.clear();
+    needsRedraw.current = true;
+  }, [canvasSize.width, canvasSize.height]);
 
   // Calculate cell size based on canvas size
   const cellSize = Math.min(
@@ -219,8 +239,8 @@ export const CanvasGrid: React.FC = () => {
     if (!canvas) return;
 
     const ctx = canvas.getContext("2d", {
-      alpha: false,
-      desynchronized: true  // Better performance for animations
+      alpha: true,           // Enable transparency outside grid area
+      desynchronized: true   // Better performance for animations
     });
     if (!ctx) return;
 
@@ -241,9 +261,12 @@ export const CanvasGrid: React.FC = () => {
 
     // Full redraw on first render or force
     if (forceFullRedraw || prevGridStateRef.current.size === 0) {
-      // Clear canvas with background
+      // Clear entire canvas to transparent
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw grid background (only the area with cells)
       ctx.fillStyle = COLORS.grid;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(offsetX, offsetY, gridWidth, gridHeight);
 
       // Draw all cells and store their state
       prevGridStateRef.current.clear();
@@ -494,7 +517,7 @@ export const CanvasGrid: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="w-full h-full flex items-center justify-center relative p-4"
+      className="w-full h-full flex items-center justify-center relative p-4 overflow-hidden"
     >
       <canvas
         ref={canvasRef}
@@ -504,8 +527,12 @@ export const CanvasGrid: React.FC = () => {
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
-        className={`rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] border border-border/20 ${isRunning ? "cursor-not-allowed" : "cursor-crosshair"}`}
-        style={{ imageRendering: "crisp-edges" }}
+        className={`rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] border border-border/20 max-w-full max-h-full ${isRunning ? "cursor-not-allowed" : "cursor-crosshair"}`}
+        style={{
+          imageRendering: "crisp-edges",
+          display: "block",
+          touchAction: "none"
+        }}
       />
     </div>
   );
