@@ -52,7 +52,7 @@ const GridNodeComponent: React.FC<GridNodeProps> = ({
           transition: {
             delay: (node.order || 0) * 0.03,
             duration: 0.3,
-            ease: "easeOut",
+            ease: [0, 0.71, 0.2, 1.01] as any,
           },
         },
       };
@@ -67,7 +67,7 @@ const GridNodeComponent: React.FC<GridNodeProps> = ({
           transition: {
             delay: (node.order || 0) * 0.02,
             duration: 0.2,
-            ease: "easeOut",
+            ease: [0, 0.71, 0.2, 1.01] as any,
           },
         },
       };
