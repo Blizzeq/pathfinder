@@ -13,7 +13,7 @@ import { ALGORITHM_INFO } from "@/lib/utils/constants";
 import { generateMaze } from "@/lib/maze";
 import { motion } from "framer-motion";
 
-// Key algorithms only - those that differ significantly
+
 const KEY_ALGORITHMS: Algorithm[] = ["astar", "dijkstra", "bfs", "greedy"];
 
 export const ControlPanel: React.FC = () => {
@@ -57,17 +57,17 @@ export const ControlPanel: React.FC = () => {
     clearPath();
 
     try {
-      // Build list of points to visit: Start → Waypoint1 → ... → WaypointN → End
+      
       const pointsToVisit = [startPoint, ...waypoints, endPoint];
 
       let allVisitedNodes: any[] = [];
       let allPathNodes: any[] = [];
       let totalSuccess = true;
 
-      // Use Set for O(1) duplicate checking
+      
       const visitedNodesSet = new Set<string>();
 
-      // Run algorithm for each segment
+      
       for (let i = 0; i < pointsToVisit.length - 1; i++) {
         if (useGameStore.getState().shouldStop) break;
 
@@ -92,7 +92,7 @@ export const ControlPanel: React.FC = () => {
           break;
         }
 
-        // Collect nodes (avoid duplicates at waypoints using Set - O(n) instead of O(n²))
+        
         for (const node of result.visitedNodes) {
           const key = `${node.row},${node.col}`;
           if (!visitedNodesSet.has(key)) {
@@ -101,7 +101,7 @@ export const ControlPanel: React.FC = () => {
           }
         }
 
-        // For path, remove first node if it's a duplicate waypoint (except for first segment)
+        
         const pathToAdd = i > 0 ? result.path.slice(1) : result.path;
         allPathNodes = [...allPathNodes, ...pathToAdd];
       }
@@ -118,12 +118,12 @@ export const ControlPanel: React.FC = () => {
         });
       }
 
-      // Animate the visualization using updateNode
+      
       const animateVisualization = async () => {
-        // Animate visited nodes
+        
         const visitedPositionCounter = new Map<string, number>();
         for (let i = 0; i < allVisitedNodes.length; i++) {
-          // Check if should stop
+          
           if (useGameStore.getState().shouldStop) {
             break;
           }
@@ -141,11 +141,11 @@ export const ControlPanel: React.FC = () => {
           await new Promise((resolve) => setTimeout(resolve, animationSpeed));
         }
 
-        // Animate path
+        
         if (totalSuccess && !useGameStore.getState().shouldStop) {
           const pathPositionCounter = new Map<string, number>();
           for (let i = 0; i < allPathNodes.length; i++) {
-            // Check if should stop
+            
             if (useGameStore.getState().shouldStop) {
               break;
             }
@@ -192,7 +192,7 @@ export const ControlPanel: React.FC = () => {
     clearPath();
     const wallPositions = generateMaze(grid, algorithm);
 
-    // Apply walls to grid
+    
     wallPositions.forEach(pos => {
       const node = grid[pos.row]?.[pos.col];
       if (node && node.type !== "start" && node.type !== "end" && node.type !== "waypoint") {
@@ -201,7 +201,7 @@ export const ControlPanel: React.FC = () => {
     });
   }, [grid, clearPath, updateNode]);
 
-  // Memoize tools array to prevent memory leak in keyboard shortcuts
+  
   const tools = useMemo(() => [
     { value: "start" as DrawTool, label: "Start", icon: "S", key: "S" },
     { value: "end" as DrawTool, label: "End", icon: "E", key: "E" },
@@ -219,7 +219,7 @@ export const ControlPanel: React.FC = () => {
     { label: "XXL (50×100)", rows: 50, cols: 100 },
   ], []);
 
-  // Keyboard shortcuts
+  
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
       if (isRunning) return;

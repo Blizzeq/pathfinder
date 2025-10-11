@@ -97,7 +97,7 @@ export function getNeighbors(
   const rows = grid.length;
   const cols = grid[0].length;
 
-  // Four directions (up, right, down, left)
+  
   const directions = [
     [-1, 0], // up
     [0, 1], // right
@@ -105,7 +105,7 @@ export function getNeighbors(
     [0, -1], // left
   ];
 
-  // Add diagonal directions if allowed
+  
   if (allowDiagonal) {
     directions.push(
       [-1, -1], // up-left
@@ -119,10 +119,10 @@ export function getNeighbors(
     const newRow = row + dr;
     const newCol = col + dc;
 
-    // Check bounds
+    
     if (newRow >= 0 && newRow < rows && newCol >= 0 && newCol < cols) {
       const neighbor = grid[newRow][newCol];
-      // Don't include walls as neighbors
+      
       if (neighbor.type !== "wall") {
         neighbors.push(neighbor);
       }

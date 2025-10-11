@@ -1,22 +1,22 @@
 import type { AlgorithmMetadata } from "@/types";
 
-// Default grid dimensions
+
 export const DEFAULT_ROWS = 20;
 export const DEFAULT_COLS = 40;
 
-// Node weights
+
 export const NORMAL_WEIGHT = 1;
 export const WEIGHTED_NODE_WEIGHT = 5;
 export const WATER_NODE_WEIGHT = 10;
 
-// Animation speeds (in ms delay between steps)
+
 export const SPEED_PRESETS = {
   slow: 30,
   normal: 15,
   fast: 5,
 } as const;
 
-// Algorithm metadata
+
 export const ALGORITHM_INFO: Record<string, AlgorithmMetadata> = {
   astar: {
     id: "astar",
@@ -146,7 +146,7 @@ export const ALGORITHM_INFO: Record<string, AlgorithmMetadata> = {
   },
 };
 
-// Colors for different algorithms in comparison view
+
 export const ALGORITHM_COLORS = {
   astar: "hsl(217, 91%, 60%)",
   dijkstra: "hsl(142, 71%, 45%)",

@@ -11,12 +11,12 @@ export function bidirectional(config: BaseAlgorithmConfig): AlgorithmResult {
   const { startNode, endNode, grid, allowDiagonal } = config;
   const startTime = performance.now();
 
-  // Initialize two queues
+  
   const visitedNodes: GridNode[] = [];
   const queueFromStart: GridNode[] = [startNode];
   const queueFromEnd: GridNode[] = [endNode];
 
-  // Track visited nodes from each direction
+  
   const visitedFromStart = new Set<string>();
   const visitedFromEnd = new Set<string>();
 
@@ -29,22 +29,22 @@ export function bidirectional(config: BaseAlgorithmConfig): AlgorithmResult {
   let visitOrder = 0;
   let meetingNode: GridNode | null = null;
 
-  // Alternate between searching from start and end
+  
   while (queueFromStart.length > 0 || queueFromEnd.length > 0) {
-    // Search from start
+    
     if (queueFromStart.length > 0) {
       const currentNode = queueFromStart.shift()!;
       currentNode.order = visitOrder++;
       visitedNodes.push(currentNode);
 
-      // Check if we met the other search
+      
       const key = `${currentNode.row},${currentNode.col}`;
       if (visitedFromEnd.has(key)) {
         meetingNode = currentNode;
         break;
       }
 
-      // Explore neighbors from start
+      
       const neighbors = getNeighbors(currentNode, grid, allowDiagonal);
       for (const neighbor of neighbors) {
         const neighborKey = `${neighbor.row},${neighbor.col}`;
@@ -53,7 +53,7 @@ export function bidirectional(config: BaseAlgorithmConfig): AlgorithmResult {
           neighbor.parent = currentNode;
           queueFromStart.push(neighbor);
 
-          // Check if we met the other search
+          
           if (visitedFromEnd.has(neighborKey)) {
             meetingNode = neighbor;
             break;
@@ -64,33 +64,33 @@ export function bidirectional(config: BaseAlgorithmConfig): AlgorithmResult {
       if (meetingNode) break;
     }
 
-    // Search from end
+    
     if (queueFromEnd.length > 0) {
       const currentNode = queueFromEnd.shift()!;
       currentNode.order = visitOrder++;
       visitedNodes.push(currentNode);
 
-      // Check if we met the other search
+      
       const key = `${currentNode.row},${currentNode.col}`;
       if (visitedFromStart.has(key)) {
         meetingNode = currentNode;
         break;
       }
 
-      // Explore neighbors from end (store in different property to avoid conflict)
+      
       const neighbors = getNeighbors(currentNode, grid, allowDiagonal);
       for (const neighbor of neighbors) {
         const neighborKey = `${neighbor.row},${neighbor.col}`;
         if (!visitedFromEnd.has(neighborKey)) {
           visitedFromEnd.add(neighborKey);
-          // For end search, we'll use a temporary marker
+          
           if (!neighbor.parent) {
-            // Store backward parent temporarily
+            
             (neighbor as any).backParent = currentNode;
           }
           queueFromEnd.push(neighbor);
 
-          // Check if we met the other search
+          
           if (visitedFromStart.has(neighborKey)) {
             meetingNode = neighbor;
             break;
@@ -105,7 +105,7 @@ export function bidirectional(config: BaseAlgorithmConfig): AlgorithmResult {
   const endTime = performance.now();
 
   if (meetingNode) {
-    // Reconstruct path from start to meeting point
+    
     const pathFromStart: GridNode[] = [];
     let current: GridNode | null = meetingNode;
     while (current) {
@@ -113,7 +113,7 @@ export function bidirectional(config: BaseAlgorithmConfig): AlgorithmResult {
       current = current.parent;
     }
 
-    // Reconstruct path from meeting point to end
+    
     const pathFromEnd: GridNode[] = [];
     current = (meetingNode as any).backParent;
     while (current) {
@@ -121,7 +121,7 @@ export function bidirectional(config: BaseAlgorithmConfig): AlgorithmResult {
       current = (current as any).backParent;
     }
 
-    // Combine paths
+    
     const path = [...pathFromStart, ...pathFromEnd];
 
     return {
@@ -135,7 +135,7 @@ export function bidirectional(config: BaseAlgorithmConfig): AlgorithmResult {
     };
   }
 
-  // No path found
+  
   return {
     success: false,
     path: [],

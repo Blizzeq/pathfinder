@@ -12,21 +12,21 @@ import { createGrid, cloneGrid, resetGridForAlgorithm } from "@/lib/grid/gridUti
 import { DEFAULT_ROWS, DEFAULT_COLS, SPEED_PRESETS } from "@/lib/utils/constants";
 
 interface GameStore {
-  // Grid state
+  
   rows: number;
   cols: number;
   grid: GridNode[][];
 
-  // Points
+  
   startPoint: Position | null;
   endPoint: Position | null;
   waypoints: Position[];
 
-  // Drawing state
+  
   currentTool: DrawTool;
   isDrawing: boolean;
 
-  // Algorithm state
+  
   selectedAlgorithm: Algorithm;
   selectedHeuristic: Heuristic;
   allowDiagonal: boolean;
@@ -36,19 +36,19 @@ interface GameStore {
   isStepMode: boolean;
   shouldStop: boolean;
 
-  // Results
+  
   currentResult: AlgorithmResult | null;
   comparisonResults: Map<Algorithm, AlgorithmResult>;
 
-  // View state
+  
   viewMode: ViewMode;
   selectedAlgorithmsForComparison: Algorithm[];
 
-  // History for undo/redo
+  
   history: GridNode[][][];
   historyIndex: number;
 
-  // Actions
+  
   setGrid: (grid: GridNode[][]) => void;
   setGridSize: (rows: number, cols: number) => void;
   resetGrid: () => void;
@@ -88,7 +88,7 @@ interface GameStore {
 }
 
 export const useGameStore = create<GameStore>((set, get) => ({
-  // Initial state
+  
   rows: DEFAULT_ROWS,
   cols: DEFAULT_COLS,
   grid: createGrid(DEFAULT_ROWS, DEFAULT_COLS),
@@ -118,7 +118,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   history: [],
   historyIndex: -1,
 
-  // Actions
+  
   setGrid: (grid) => set({ grid }),
 
   setGridSize: (rows, cols) => {
@@ -210,7 +210,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   updateNode: (row, col, updates) => {
     const { grid } = get();
-    // Shallow clone only the affected row instead of entire grid
+    
     if (row >= 0 && row < grid.length && col >= 0 && col < grid[0].length) {
       const newGrid = [...grid];
       newGrid[row] = [...grid[row]];

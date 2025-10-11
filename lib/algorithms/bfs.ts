@@ -11,7 +11,7 @@ export function bfs(config: BaseAlgorithmConfig): AlgorithmResult {
   const { startNode, endNode, grid, allowDiagonal } = config;
   const startTime = performance.now();
 
-  // Initialize
+  
   const visitedNodes: GridNode[] = [];
   const queue: GridNode[] = [startNode];
 
@@ -25,7 +25,7 @@ export function bfs(config: BaseAlgorithmConfig): AlgorithmResult {
     currentNode.order = visitOrder++;
     visitedNodes.push(currentNode);
 
-    // Check if we reached the end
+    
     if (currentNode.row === endNode.row && currentNode.col === endNode.col) {
       const path = reconstructPath(currentNode);
       const endTime = performance.now();
@@ -41,7 +41,7 @@ export function bfs(config: BaseAlgorithmConfig): AlgorithmResult {
       };
     }
 
-    // Explore neighbors
+    
     const neighbors = getNeighbors(currentNode, grid, allowDiagonal);
 
     for (const neighbor of neighbors) {
@@ -54,7 +54,7 @@ export function bfs(config: BaseAlgorithmConfig): AlgorithmResult {
     }
   }
 
-  // No path found
+  
   const endTime = performance.now();
   return {
     success: false,

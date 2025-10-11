@@ -12,7 +12,7 @@ export function useKeyboardShortcuts() {
 
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
-      // Ignore if typing in input/textarea
+      
       if (
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
@@ -20,12 +20,12 @@ export function useKeyboardShortcuts() {
         return;
       }
 
-      // Don't trigger shortcuts when algorithm is running
+      
       if (isRunning) return;
 
       const key = e.key.toLowerCase();
 
-      // Tool shortcuts (number keys)
+      
       const toolMap: Record<string, DrawTool> = {
         "1": "start",
         "2": "end",
@@ -42,7 +42,7 @@ export function useKeyboardShortcuts() {
         return;
       }
 
-      // Letter shortcuts
+      
       switch (key) {
         case "s":
           e.preventDefault();
@@ -58,7 +58,7 @@ export function useKeyboardShortcuts() {
           break;
         case "r":
           if (e.ctrlKey || e.metaKey) {
-            // Allow browser refresh
+            
             return;
           }
           e.preventDefault();
@@ -66,7 +66,7 @@ export function useKeyboardShortcuts() {
           break;
         case "c":
           if (e.ctrlKey || e.metaKey) {
-            // Allow browser copy
+            
             return;
           }
           e.preventDefault();

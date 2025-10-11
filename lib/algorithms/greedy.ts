@@ -13,12 +13,12 @@ export function greedy(config: HeuristicAlgorithmConfig): AlgorithmResult {
   const { startNode, endNode, grid, allowDiagonal, heuristic } = config;
   const startTime = performance.now();
 
-  // Initialize
+  
   const visitedNodes: GridNode[] = [];
   const openSet = new MinPriorityQueue();
   const heuristicFn = getHeuristicFunction(heuristic);
 
-  // Set start node heuristic
+  
   startNode.heuristic = heuristicFn(
     { row: startNode.row, col: startNode.col },
     { row: endNode.row, col: endNode.col }
@@ -32,15 +32,15 @@ export function greedy(config: HeuristicAlgorithmConfig): AlgorithmResult {
     const currentNode = openSet.dequeue();
     if (!currentNode) break;
 
-    // Skip if already visited
+    
     if (currentNode.isVisited) continue;
 
-    // Mark as visited
+    
     currentNode.isVisited = true;
     currentNode.order = visitOrder++;
     visitedNodes.push(currentNode);
 
-    // Check if we reached the end
+    
     if (currentNode.row === endNode.row && currentNode.col === endNode.col) {
       const path = reconstructPath(currentNode);
       const endTime = performance.now();
@@ -56,13 +56,13 @@ export function greedy(config: HeuristicAlgorithmConfig): AlgorithmResult {
       };
     }
 
-    // Explore neighbors
+    
     const neighbors = getNeighbors(currentNode, grid, allowDiagonal);
 
     for (const neighbor of neighbors) {
       if (neighbor.isVisited) continue;
 
-      // Only set parent if not already set
+      
       if (!neighbor.parent) {
         neighbor.parent = currentNode;
         neighbor.heuristic = heuristicFn(
@@ -74,7 +74,7 @@ export function greedy(config: HeuristicAlgorithmConfig): AlgorithmResult {
     }
   }
 
-  // No path found
+  
   const endTime = performance.now();
   return {
     success: false,

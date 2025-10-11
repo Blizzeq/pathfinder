@@ -24,7 +24,7 @@ export const Grid: React.FC = () => {
 
   const gridRef = useRef<HTMLDivElement>(null);
 
-  // Calculate node size based on container and grid dimensions
+  
   const calculateNodeSize = useCallback(() => {
     if (!gridRef.current) return 20;
 
@@ -37,7 +37,7 @@ export const Grid: React.FC = () => {
     const maxNodeWidth = Math.floor(containerWidth / cols);
     const maxNodeHeight = Math.floor(containerHeight / rows);
 
-    // Use smaller dimension, with limits
+    
     return Math.min(Math.max(Math.min(maxNodeWidth, maxNodeHeight), 8), 40);
   }, [grid]);
 
@@ -59,7 +59,7 @@ export const Grid: React.FC = () => {
 
       switch (currentTool) {
         case "start":
-          // Remove old start point
+          
           if (startPoint) {
             updateNode(startPoint.row, startPoint.col, { type: "empty", weight: NORMAL_WEIGHT });
           }
@@ -68,7 +68,7 @@ export const Grid: React.FC = () => {
           break;
 
         case "end":
-          // Remove old end point
+          
           if (endPoint) {
             updateNode(endPoint.row, endPoint.col, { type: "empty", weight: NORMAL_WEIGHT });
           }
@@ -143,16 +143,16 @@ export const Grid: React.FC = () => {
 
   const handleMouseDown = useCallback(
     (row: number, col: number) => {
-      // Block all interactions when algorithm is running
+      
       if (isRunning) return;
 
-      // For start/end - just place it, don't enable drawing mode
+      
       if (currentTool === "start" || currentTool === "end") {
         handleNodeInteraction(row, col);
         return;
       }
 
-      // For other tools - enable drawing mode
+      
       setIsDrawing(true);
       handleNodeInteraction(row, col);
     },
@@ -163,7 +163,7 @@ export const Grid: React.FC = () => {
     (row: number, col: number) => {
       if (!isDrawing) return;
 
-      // Only allow continuous drawing for wall, weighted, eraser
+      
       if (["wall", "weighted", "eraser"].includes(currentTool)) {
         handleNodeInteraction(row, col);
       }
@@ -175,7 +175,7 @@ export const Grid: React.FC = () => {
     setIsDrawing(false);
   }, [setIsDrawing]);
 
-  // Global mouse up handler and prevent context menu
+  
   useEffect(() => {
     const handleGlobalMouseUp = () => {
       setIsDrawing(false);
@@ -196,7 +196,7 @@ export const Grid: React.FC = () => {
     };
   }, [setIsDrawing]);
 
-  // Touch event handlers
+  
   const handleTouchStart = useCallback((e: React.TouchEvent, row: number, col: number) => {
     e.preventDefault();
     setIsDrawing(true);

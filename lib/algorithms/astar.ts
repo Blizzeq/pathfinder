@@ -13,12 +13,12 @@ export function aStar(config: HeuristicAlgorithmConfig): AlgorithmResult {
   const { startNode, endNode, grid, allowDiagonal, heuristic } = config;
   const startTime = performance.now();
 
-  // Initialize
+  
   const visitedNodes: GridNode[] = [];
   const openSet = new MinPriorityQueue();
   const heuristicFn = getHeuristicFunction(heuristic);
 
-  // Set start node values
+  
   startNode.distance = 0;
   startNode.heuristic = heuristicFn(
     { row: startNode.row, col: startNode.col },
@@ -34,15 +34,15 @@ export function aStar(config: HeuristicAlgorithmConfig): AlgorithmResult {
     const currentNode = openSet.dequeue();
     if (!currentNode) break;
 
-    // Skip if already visited
+    
     if (currentNode.isVisited) continue;
 
-    // Mark as visited
+    
     currentNode.isVisited = true;
     currentNode.order = visitOrder++;
     visitedNodes.push(currentNode);
 
-    // Check if we reached the end
+    
     if (currentNode.row === endNode.row && currentNode.col === endNode.col) {
       const path = reconstructPath(currentNode);
       const endTime = performance.now();
@@ -58,16 +58,16 @@ export function aStar(config: HeuristicAlgorithmConfig): AlgorithmResult {
       };
     }
 
-    // Explore neighbors
+    
     const neighbors = getNeighbors(currentNode, grid, allowDiagonal);
 
     for (const neighbor of neighbors) {
       if (neighbor.isVisited) continue;
 
-      // Calculate tentative g score (distance from start)
+      
       const tentativeGScore = currentNode.distance + neighbor.weight;
 
-      // If this path to neighbor is better than any previous one
+      
       if (tentativeGScore < neighbor.distance) {
         neighbor.parent = currentNode;
         neighbor.distance = tentativeGScore;
@@ -82,7 +82,7 @@ export function aStar(config: HeuristicAlgorithmConfig): AlgorithmResult {
     }
   }
 
-  // No path found
+  
   const endTime = performance.now();
   return {
     success: false,

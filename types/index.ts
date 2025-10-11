@@ -1,4 +1,4 @@
-// Node types in the grid
+
 export type NodeType =
   | "empty"
   | "wall"
@@ -10,7 +10,7 @@ export type NodeType =
   | "weighted"
   | "water";
 
-// Drawing tools
+
 export type DrawTool =
   | "start"
   | "end"
@@ -20,7 +20,7 @@ export type DrawTool =
   | "water"
   | "eraser";
 
-// Pathfinding algorithms
+
 export type Algorithm =
   | "astar"
   | "dijkstra"
@@ -29,16 +29,16 @@ export type Algorithm =
   | "greedy"
   | "bidirectional";
 
-// Heuristic functions for A* and Greedy
+
 export type Heuristic = "manhattan" | "euclidean" | "chebyshev";
 
-// Visualization speed presets
+
 export type SpeedPreset = "slow" | "normal" | "fast" | "instant";
 
-// View modes
+
 export type ViewMode = "single" | "split" | "race";
 
-// Node in the grid
+
 export interface GridNode {
   row: number;
   col: number;
@@ -55,13 +55,13 @@ export interface GridNode {
   pathVisitCount?: number; // Number of times this node is in the final path
 }
 
-// Position in grid
+
 export interface Position {
   row: number;
   col: number;
 }
 
-// Algorithm result
+
 export interface AlgorithmResult {
   success: boolean;
   path: GridNode[];
@@ -72,7 +72,7 @@ export interface AlgorithmResult {
   algorithmName: string;
 }
 
-// Algorithm step for step-by-step visualization
+
 export interface AlgorithmStep {
   node: GridNode;
   action: "visit" | "path" | "skip";
@@ -80,7 +80,7 @@ export interface AlgorithmStep {
   closedSet?: GridNode[];
 }
 
-// Algorithm configuration
+
 export interface AlgorithmConfig {
   algorithm: Algorithm;
   heuristic?: Heuristic;
@@ -88,23 +88,23 @@ export interface AlgorithmConfig {
   speed: number; // Animation delay in ms
 }
 
-// Game state
+
 export interface GameState {
-  // Grid configuration
+  
   rows: number;
   cols: number;
   grid: GridNode[][];
 
-  // Points
+  
   startPoint: Position | null;
   endPoint: Position | null;
   waypoints: Position[];
 
-  // Drawing state
+  
   currentTool: DrawTool;
   isDrawing: boolean;
 
-  // Algorithm state
+  
   selectedAlgorithm: Algorithm;
   selectedHeuristic: Heuristic;
   allowDiagonal: boolean;
@@ -113,20 +113,20 @@ export interface GameState {
   isPaused: boolean;
   isStepMode: boolean;
 
-  // Results
+  
   currentResult: AlgorithmResult | null;
   comparisonResults: Map<Algorithm, AlgorithmResult>;
 
-  // View state
+  
   viewMode: ViewMode;
   selectedAlgorithmsForComparison: Algorithm[];
 
-  // History for undo/redo
+  
   history: GridNode[][][];
   historyIndex: number;
 }
 
-// Maze generation algorithms
+
 export type MazeAlgorithm =
   | "recursive-division"
   | "random"
@@ -136,7 +136,7 @@ export type MazeAlgorithm =
   | "binary-tree"
   | "sidewinder";
 
-// Preset map
+
 export interface PresetMap {
   id: string;
   name: string;
@@ -151,7 +151,7 @@ export interface PresetMap {
   weightedNodes: { position: Position; weight: number }[];
 }
 
-// Algorithm metadata for UI
+
 export interface AlgorithmMetadata {
   id: Algorithm;
   name: string;
@@ -164,7 +164,7 @@ export interface AlgorithmMetadata {
   cons: string[];
 }
 
-// Statistics for real-time display
+
 export interface Statistics {
   nodesVisited: number;
   pathLength: number;
@@ -174,10 +174,10 @@ export interface Statistics {
   efficiency: number; // pathLength / nodesVisited
 }
 
-// Theme
+
 export type Theme = "light" | "dark";
 
-// Keyboard shortcuts
+
 export interface KeyboardShortcut {
   key: string;
   ctrl?: boolean;

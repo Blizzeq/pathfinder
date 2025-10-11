@@ -29,7 +29,7 @@ export function runAlgorithm(config: RunAlgorithmConfig): AlgorithmResult {
     heuristic = "manhattan",
   } = config;
 
-  // Reset grid before running
+  
   const cleanGrid = resetGridForAlgorithm(grid);
   const cleanStart = cleanGrid[startNode.row][startNode.col];
   const cleanEnd = cleanGrid[endNode.row][endNode.col];
@@ -65,5 +65,5 @@ export function runAlgorithm(config: RunAlgorithmConfig): AlgorithmResult {
   }
 }
 
-// Export individual algorithms
+
 export { aStar, dijkstra, bfs, dfs, greedy, bidirectional };

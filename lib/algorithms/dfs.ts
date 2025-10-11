@@ -11,7 +11,7 @@ export function dfs(config: BaseAlgorithmConfig): AlgorithmResult {
   const { startNode, endNode, grid, allowDiagonal } = config;
   const startTime = performance.now();
 
-  // Initialize
+  
   const visitedNodes: GridNode[] = [];
   const stack: GridNode[] = [startNode];
 
@@ -22,22 +22,22 @@ export function dfs(config: BaseAlgorithmConfig): AlgorithmResult {
   while (stack.length > 0) {
     const currentNode = stack.pop()!;
 
-    // Skip if already visited
+    
     if (currentNode.isVisited) continue;
 
-    // Mark as visited
+    
     currentNode.isVisited = true;
     currentNode.order = visitOrder++;
     visitedNodes.push(currentNode);
 
-    // Check if we reached the end
+    
     if (currentNode.row === endNode.row && currentNode.col === endNode.col) {
       foundEnd = true;
       endNodeRef = currentNode;
       break;
     }
 
-    // Explore neighbors (in reverse order for DFS to maintain left-to-right priority)
+    
     const neighbors = getNeighbors(currentNode, grid, allowDiagonal);
 
     for (let i = neighbors.length - 1; i >= 0; i--) {
@@ -64,7 +64,7 @@ export function dfs(config: BaseAlgorithmConfig): AlgorithmResult {
     };
   }
 
-  // No path found
+  
   return {
     success: false,
     path: [],

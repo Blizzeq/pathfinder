@@ -26,7 +26,7 @@ export function generateRecursiveDivisionMaze(
 
     const horizontal = orientation === "horizontal";
 
-    // Where to draw the wall
+    
     const wallRow = horizontal
       ? Math.floor(Math.random() * (rowEnd - rowStart)) + rowStart + 1
       : 0;
@@ -34,7 +34,7 @@ export function generateRecursiveDivisionMaze(
       ? Math.floor(Math.random() * (colEnd - colStart)) + colStart + 1
       : 0;
 
-    // Where to create a passage
+    
     const passageRow = horizontal
       ? wallRow
       : Math.floor(Math.random() * (rowEnd - rowStart + 1)) + rowStart;
@@ -42,7 +42,7 @@ export function generateRecursiveDivisionMaze(
       ? wallCol
       : Math.floor(Math.random() * (colEnd - colStart + 1)) + colStart;
 
-    // Draw the wall
+    
     if (horizontal) {
       for (let col = colStart; col <= colEnd; col++) {
         if (col !== passageCol) {
@@ -57,7 +57,7 @@ export function generateRecursiveDivisionMaze(
       }
     }
 
-    // Recursively divide the sub-chambers
+    
     if (horizontal) {
       divide(rowStart, wallRow - 1, colStart, colEnd, chooseOrientation(rowStart, wallRow - 1, colStart, colEnd));
       divide(wallRow + 1, rowEnd, colStart, colEnd, chooseOrientation(wallRow + 1, rowEnd, colStart, colEnd));
@@ -85,7 +85,7 @@ export function generateRecursiveDivisionMaze(
     }
   }
 
-  // Start the recursive division
+  
   const orientation = chooseOrientation(startRow, endRow, startCol, endCol);
   divide(startRow, endRow, startCol, endCol, orientation);
 

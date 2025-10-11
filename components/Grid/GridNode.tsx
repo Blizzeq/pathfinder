@@ -21,7 +21,7 @@ const GridNodeComponent: React.FC<GridNodeProps> = ({
   size,
 }) => {
   const getNodeClassName = () => {
-    // Priority: Start/End > Path > Visited > Other types
+    
     if (node.type === "start") return "node-cell-start";
     if (node.type === "end") return "node-cell-end";
     if (node.isPath) return "node-cell-path";
@@ -127,7 +127,7 @@ const GridNodeComponent: React.FC<GridNodeProps> = ({
   );
 };
 
-// Memoize to prevent unnecessary re-renders
+
 export const GridNode = memo(GridNodeComponent, (prevProps, nextProps) => {
   return (
     prevProps.node.type === nextProps.node.type &&

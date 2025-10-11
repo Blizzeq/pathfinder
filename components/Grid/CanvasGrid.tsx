@@ -7,14 +7,14 @@ import type { GridNode } from "@/types";
 const CELL_SIZE = 20;
 const CELL_GAP = 1;
 
-// Helper to get computed CSS variable color
+
 const getCSSColor = (varName: string): string => {
   if (typeof window === 'undefined') return '#000000';
   const value = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
   return value;
 };
 
-// Function to get current theme colors (will be called dynamically)
+
 const getColors = () => ({
   empty: getCSSColor('--color-node-empty') || '#1e293b',
   wall: getCSSColor('--color-node-wall') || '#cbd5e1',
@@ -27,10 +27,10 @@ const getColors = () => ({
   grid: getCSSColor('--color-canvas-bg') || '#0f172a',
 });
 
-// Cache for darkened colors (key: "color-visitCount")
+
 const darkenColorCache = new Map<string, string>();
 
-// Helper function to darken a color based on visit count (with cache)
+
 const darkenColor = (hexColor: string, visitCount: number): string => {
   const cacheKey = `${hexColor}-${visitCount}`;
 
@@ -38,22 +38,22 @@ const darkenColor = (hexColor: string, visitCount: number): string => {
     return darkenColorCache.get(cacheKey)!;
   }
 
-  // Remove # if present
+  
   const hex = hexColor.replace("#", "");
 
-  // Parse RGB
+  
   const r = parseInt(hex.substring(0, 2), 16);
   const g = parseInt(hex.substring(2, 4), 16);
   const b = parseInt(hex.substring(4, 6), 16);
 
-  // Darken by 20% for each additional visit (max 4 visits = 80% darker)
+  
   const darkenFactor = Math.min(0.8, (visitCount - 1) * 0.2);
 
   const newR = Math.floor(r * (1 - darkenFactor));
   const newG = Math.floor(g * (1 - darkenFactor));
   const newB = Math.floor(b * (1 - darkenFactor));
 
-  // Convert back to hex
+  
   const toHex = (n: number) => {
     const hex = n.toString(16);
     return hex.length === 1 ? "0" + hex : hex;
@@ -69,7 +69,7 @@ export const CanvasGrid: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [canvasSize, setCanvasSize] = useState({ width: 1600, height: 900 });
 
-  // Track previous grid state for dirty cell detection (lightweight comparison)
+  
   const prevGridStateRef = useRef<Map<string, string>>(new Map());
   const animationFrameRef = useRef<number | null>(null);
   const needsRedraw = useRef<boolean>(true);
@@ -94,7 +94,7 @@ export const CanvasGrid: React.FC = () => {
   const [lastCell, setLastCell] = useState<{ row: number; col: number } | null>(null);
   const lastMoveTime = useRef<number>(0);
 
-  // Pre-compute waypoint map for O(1) lookup
+  
   const waypointMap = useMemo(() => {
     const map = new Map<string, number>();
     waypoints.forEach((wp, index) => {
@@ -103,7 +103,7 @@ export const CanvasGrid: React.FC = () => {
     return map;
   }, [waypoints]);
 
-  // Calculate canvas size based on container
+  
   useEffect(() => {
     const updateSize = () => {
       if (!containerRef.current) return;
@@ -114,7 +114,7 @@ export const CanvasGrid: React.FC = () => {
 
       setCanvasSize({ width, height });
 
-      // Force full redraw on size change
+      
       prevGridStateRef.current.clear();
       needsRedraw.current = true;
     };
@@ -122,37 +122,37 @@ export const CanvasGrid: React.FC = () => {
     updateSize();
     window.addEventListener("resize", updateSize);
 
-    // Also update on next frame to ensure proper initialization
+    
     requestAnimationFrame(updateSize);
 
     return () => window.removeEventListener("resize", updateSize);
   }, []);
 
-  // Clear canvas cache when grid size changes
+  
   useEffect(() => {
     prevGridStateRef.current.clear();
     needsRedraw.current = true;
   }, [rows, cols]);
 
-  // Force full redraw when canvas size changes
+  
   useEffect(() => {
     prevGridStateRef.current.clear();
     needsRedraw.current = true;
   }, [canvasSize.width, canvasSize.height]);
 
-  // Calculate cell size based on canvas size
+  
   const cellSize = Math.min(
     Math.floor(canvasSize.width / cols) - CELL_GAP,
     Math.floor(canvasSize.height / rows) - CELL_GAP
   );
 
-  // Cache computed font strings
+  
   const fontCache = useMemo(() => ({
     startEnd: `bold ${Math.max(cellSize * 0.6, 10)}px Arial`,
     waypoint: `bold ${Math.max(cellSize * 0.5, 8)}px Arial`,
   }), [cellSize]);
 
-  // Helper to draw a single cell
+  
   const drawCell = useCallback((
     ctx: CanvasRenderingContext2D,
     row: number,
@@ -167,7 +167,7 @@ export const CanvasGrid: React.FC = () => {
     const x = offsetX + col * (cellSize + CELL_GAP);
     const y = offsetY + row * (cellSize + CELL_GAP);
 
-    // Determine color with darkening for multiple visits
+    
     let color = COLORS.empty;
     if (node.type === "wall") color = COLORS.wall;
     else if (node.type === "start") color = COLORS.start;
@@ -187,26 +187,26 @@ export const CanvasGrid: React.FC = () => {
       }
     }
 
-    // Draw cell with rounded corners
+    
     ctx.fillStyle = color;
     const radius = Math.min(2, cellSize * 0.1);
     ctx.beginPath();
     ctx.roundRect(x, y, cellSize, cellSize, radius);
     ctx.fill();
 
-    // Draw cell border for better visibility
+    
     ctx.strokeStyle = borderColor;
     ctx.lineWidth = 0.5;
     ctx.stroke();
 
-    // Draw heavier border for special cells
+    
     if (node.type === "start" || node.type === "end" || node.type === "waypoint" || node.type === "wall") {
       ctx.strokeStyle = heavyBorderColor;
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
 
-    // Draw icon for start/end/waypoint
+    
     if (node.type === "start" || node.type === "end") {
       ctx.fillStyle = "#ffffff";
       ctx.font = fontCache.startEnd;
@@ -233,7 +233,7 @@ export const CanvasGrid: React.FC = () => {
     }
   }, [grid, cellSize, waypointMap, fontCache]);
 
-  // Draw grid with intelligent dirty cell detection
+  
   const drawGrid = useCallback((forceFullRedraw = false) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -254,21 +254,21 @@ export const CanvasGrid: React.FC = () => {
     const borderColor = isDark ? 'rgba(100, 116, 139, 0.3)' : 'rgba(148, 163, 184, 0.4)';
     const heavyBorderColor = isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(100, 116, 139, 0.6)';
 
-    // Helper to create a lightweight cell signature for comparison
+    
     const getCellSignature = (node: GridNode) => {
       return `${node.type}|${node.isVisited ? 1 : 0}|${node.isPath ? 1 : 0}|${node.visitCount || 0}|${node.pathVisitCount || 0}`;
     };
 
-    // Full redraw on first render or force
+    
     if (forceFullRedraw || prevGridStateRef.current.size === 0) {
-      // Clear entire canvas to transparent
+      
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Draw grid background (only the area with cells)
+      
       ctx.fillStyle = COLORS.grid;
       ctx.fillRect(offsetX, offsetY, gridWidth, gridHeight);
 
-      // Draw all cells and store their state
+      
       prevGridStateRef.current.clear();
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
@@ -278,7 +278,7 @@ export const CanvasGrid: React.FC = () => {
         }
       }
     } else {
-      // Incremental update - only redraw changed cells
+      
       const newState = new Map<string, string>();
 
       for (let row = 0; row < rows; row++) {
@@ -290,35 +290,35 @@ export const CanvasGrid: React.FC = () => {
 
           newState.set(key, currentSignature);
 
-          // Check if cell changed
+          
           if (currentSignature !== prevSignature) {
-            // Clear cell area with background color first
+            
             const x = offsetX + col * (cellSize + CELL_GAP);
             const y = offsetY + row * (cellSize + CELL_GAP);
             ctx.fillStyle = COLORS.grid;
             ctx.fillRect(x - 1, y - 1, cellSize + 2, cellSize + 2);
 
-            // Redraw this cell
+            
             drawCell(ctx, row, col, COLORS, offsetX, offsetY, borderColor, heavyBorderColor);
           }
         }
       }
 
-      // Update state reference
+      
       prevGridStateRef.current = newState;
     }
   }, [grid, rows, cols, cellSize, canvasSize, drawCell]);
 
-  // Redraw when grid changes using requestAnimationFrame for smooth rendering
+  
   useEffect(() => {
     needsRedraw.current = true;
 
-    // Cancel any pending animation frame
+    
     if (animationFrameRef.current !== null) {
       cancelAnimationFrame(animationFrameRef.current);
     }
 
-    // Schedule redraw with requestAnimationFrame
+    
     animationFrameRef.current = requestAnimationFrame(() => {
       if (needsRedraw.current) {
         drawGrid();
@@ -333,10 +333,10 @@ export const CanvasGrid: React.FC = () => {
     };
   }, [drawGrid]);
 
-  // Re-render on theme change
+  
   useEffect(() => {
     const observer = new MutationObserver(() => {
-      // Force full redraw on theme change
+      
       needsRedraw.current = true;
       if (animationFrameRef.current !== null) {
         cancelAnimationFrame(animationFrameRef.current);
@@ -355,7 +355,7 @@ export const CanvasGrid: React.FC = () => {
     return () => observer.disconnect();
   }, [drawGrid]);
 
-  // Convert canvas coordinates to grid coordinates
+  
   const getGridCoordinates = useCallback(
     (clientX: number, clientY: number): { row: number; col: number } | null => {
       const canvas = canvasRef.current;
@@ -382,7 +382,7 @@ export const CanvasGrid: React.FC = () => {
     [rows, cols, cellSize, canvasSize]
   );
 
-  // Handle node interaction
+  
   const handleNodeInteraction = useCallback(
     (row: number, col: number) => {
       if (isRunning) return;
@@ -453,19 +453,19 @@ export const CanvasGrid: React.FC = () => {
     ]
   );
 
-  // Mouse handlers
+  
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
       const coords = getGridCoordinates(e.clientX, e.clientY);
       if (!coords) return;
 
-      // For start/end/waypoint - just place it
+      
       if (currentTool === "start" || currentTool === "end" || currentTool === "waypoint") {
         handleNodeInteraction(coords.row, coords.col);
         return;
       }
 
-      // For other tools - enable drawing
+      
       setIsDrawing(true);
       setLastCell(coords);
       handleNodeInteraction(coords.row, coords.col);
@@ -477,7 +477,7 @@ export const CanvasGrid: React.FC = () => {
     (e: React.MouseEvent) => {
       if (!isDrawing) return;
 
-      // Throttle to 60fps (16ms) for better performance
+      
       const now = performance.now();
       if (now - lastMoveTime.current < 16) return;
       lastMoveTime.current = now;
@@ -485,11 +485,11 @@ export const CanvasGrid: React.FC = () => {
       const coords = getGridCoordinates(e.clientX, e.clientY);
       if (!coords) return;
 
-      // Only interact if we moved to a different cell
+      
       if (!lastCell || lastCell.row !== coords.row || lastCell.col !== coords.col) {
         setLastCell(coords);
 
-        // Only continuous drawing for wall, weighted, eraser
+        
         if (["wall", "weighted", "eraser"].includes(currentTool)) {
           handleNodeInteraction(coords.row, coords.col);
         }
@@ -503,7 +503,7 @@ export const CanvasGrid: React.FC = () => {
     setLastCell(null);
   }, []);
 
-  // Global mouse up
+  
   useEffect(() => {
     const handleGlobalMouseUp = () => {
       setIsDrawing(false);
