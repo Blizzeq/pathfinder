@@ -147,6 +147,11 @@ export const CanvasGrid: React.FC = () => {
     const offsetX = Math.floor((canvas.width - gridWidth) / 2);
     const offsetY = Math.floor((canvas.height - gridHeight) / 2);
 
+    // Determine if dark mode for border colors
+    const isDark = document.documentElement.classList.contains('dark');
+    const borderColor = isDark ? 'rgba(100, 116, 139, 0.3)' : 'rgba(148, 163, 184, 0.4)';
+    const heavyBorderColor = isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(100, 116, 139, 0.6)';
+
     // Draw cells
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
@@ -176,9 +181,24 @@ export const CanvasGrid: React.FC = () => {
           }
         }
 
-        // Draw cell
+        // Draw cell with rounded corners
         ctx.fillStyle = color;
-        ctx.fillRect(x, y, cellSize, cellSize);
+        const radius = Math.min(2, cellSize * 0.1);
+        ctx.beginPath();
+        ctx.roundRect(x, y, cellSize, cellSize, radius);
+        ctx.fill();
+
+        // Draw cell border for better visibility
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+
+        // Draw heavier border for special cells
+        if (node.type === "start" || node.type === "end" || node.type === "waypoint" || node.type === "wall") {
+          ctx.strokeStyle = heavyBorderColor;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
 
         // Draw icon for start/end/waypoint
         if (node.type === "start" || node.type === "end") {

@@ -57,31 +57,31 @@
 
 /* Custom node colors as actual CSS custom properties */
 :root {
-  /* Light Mode - Better contrast */
+  /* Light Mode - Intuitive colors */
   --color-canvas-bg: #e2e8f0;
-  --color-node-empty: #ffffff;
-  --color-node-wall: #334155;
-  --color-node-start: #22c55e;
-  --color-node-end: #ef4444;
-  --color-node-waypoint: #a855f7;
-  --color-node-visited: #3b82f6;
-  --color-node-path: #16a34a;
-  --color-node-weighted: #f59e0b;
-  --color-node-water: #0ea5e9;
+  --color-node-empty: #f8fafc;
+  --color-node-wall: #1e293b;
+  --color-node-start: #10b981;
+  --color-node-end: #dc2626;
+  --color-node-waypoint: #f59e0b;
+  --color-node-visited: #60a5fa;
+  --color-node-path: #22c55e;
+  --color-node-weighted: #fbbf24;
+  --color-node-water: #06b6d4;
 }
 
 .dark {
-  /* Dark Mode - Better contrast */
+  /* Dark Mode - Intuitive colors */
   --color-canvas-bg: #0f172a;
-  --color-node-empty: #2d3a52;
-  --color-node-wall: #94a3b8;
-  --color-node-start: #22c55e;
-  --color-node-end: #ef4444;
+  --color-node-empty: #1e293b;
+  --color-node-wall: #cbd5e1;
+  --color-node-start: #10b981;
+  --color-node-end: #dc2626;
   --color-node-waypoint: #f59e0b;
-  --color-node-visited: #60a5fa;
-  --color-node-path: #4ade80;
+  --color-node-visited: #3b82f6;
+  --color-node-path: #22c55e;
   --color-node-weighted: #fbbf24;
-  --color-node-water: #0ea5e9;
+  --color-node-water: #06b6d4;
 }
 
 /* Custom Select Styles */
