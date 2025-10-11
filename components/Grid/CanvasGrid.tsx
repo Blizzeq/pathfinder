@@ -477,19 +477,12 @@ export const CanvasGrid: React.FC = () => {
     (e: React.MouseEvent) => {
       if (!isDrawing) return;
 
-      
-      const now = performance.now();
-      if (now - lastMoveTime.current < 16) return;
-      lastMoveTime.current = now;
-
       const coords = getGridCoordinates(e.clientX, e.clientY);
       if (!coords) return;
 
-      
       if (!lastCell || lastCell.row !== coords.row || lastCell.col !== coords.col) {
         setLastCell(coords);
 
-        
         if (["wall", "weighted", "eraser"].includes(currentTool)) {
           handleNodeInteraction(coords.row, coords.col);
         }
