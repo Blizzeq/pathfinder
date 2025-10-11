@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #0a0a0a;
+  --color-card: #ffffff;
+  --color-card-foreground: #0a0a0a;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #0a0a0a;
+  --color-primary: #3b82f6;
+  --color-primary-foreground: #f8fafc;
+  --color-secondary: #f1f5f9;
+  --color-secondary-foreground: #1e293b;
+  --color-muted: #f1f5f9;
+  --color-muted-foreground: #64748b;
+  --color-accent: #f1f5f9;
+  --color-accent-foreground: #1e293b;
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #f8fafc;
+  --color-border: #e2e8f0;
+  --color-input: #e2e8f0;
+  --color-ring: #3b82f6;
+
+  /* Custom node colors */
+  --color-node-empty: #fafafa;
+  --color-node-wall: #334155;
+  --color-node-start: #22c55e;
+  --color-node-end: #ef4444;
+  --color-node-waypoint: #f59e0b;
+  --color-node-visited: #3b82f6;
+  --color-node-path: #16a34a;
+  --color-node-weighted: #fde68a;
+  --color-node-water: #0ea5e9;
+}
+
+@media (prefers-color-scheme: dark) {
+  @theme {
+    --color-background: #0a0a0a;
+    --color-foreground: #f8fafc;
+    --color-card: #0a0a0a;
+    --color-card-foreground: #f8fafc;
+    --color-popover: #0a0a0a;
+    --color-popover-foreground: #f8fafc;
+    --color-primary: #60a5fa;
+    --color-primary-foreground: #1e293b;
+    --color-secondary: #1e293b;
+    --color-secondary-foreground: #f8fafc;
+    --color-muted: #1e293b;
+    --color-muted-foreground: #94a3b8;
+    --color-accent: #1e293b;
+    --color-accent-foreground: #f8fafc;
+    --color-destructive: #7f1d1d;
+    --color-destructive-foreground: #f8fafc;
+    --color-border: #1e293b;
+    --color-input: #1e293b;
+    --color-ring: #1e40af;
+
+    /* Custom node colors - dark mode */
+    --color-node-empty: #1e293b;
+    --color-node-wall: #cbd5e1;
+    --color-node-start: #22c55e;
+    --color-node-end: #ef4444;
+    --color-node-waypoint: #f59e0b;
+    --color-node-visited: #3b82f6;
+    --color-node-path: #4ade80;
+    --color-node-weighted: #facc15;
+    --color-node-water: #0ea5e9;
+  }
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+/* Custom utility classes for pathfinding visualization */
+.node-cell {
+  border: 1px solid var(--color-border);
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.node-cell-empty {
+  background-color: var(--color-node-empty);
+}
+
+.node-cell-empty:hover {
+  background-color: var(--color-muted);
+}
+
+.node-cell-wall {
+  background-color: var(--color-node-wall);
+}
+
+.node-cell-start {
+  background-color: var(--color-node-start);
+  box-shadow: 0 10px 15px -3px rgba(34, 197, 94, 0.5);
+}
+
+.node-cell-end {
+  background-color: var(--color-node-end);
+  box-shadow: 0 10px 15px -3px rgba(239, 68, 68, 0.5);
+}
+
+.node-cell-waypoint {
+  background-color: var(--color-node-waypoint);
+  box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.5);
+}
+
+.node-cell-visited {
+  background-color: var(--color-node-visited);
+}
+
+.node-cell-path {
+  background-color: var(--color-node-path);
+  box-shadow: 0 4px 6px -1px rgba(22, 163, 74, 0.5);
+}
+
+.node-cell-weighted {
+  background-color: var(--color-node-weighted);
+}
+
+.node-cell-water {
+  background-color: var(--color-node-water);
+}
