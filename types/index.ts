@@ -115,7 +115,6 @@ export interface GameState {
 
   
   currentResult: AlgorithmResult | null;
-  comparisonResults: Map<Algorithm, AlgorithmResult>;
 
   
   viewMode: ViewMode;

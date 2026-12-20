@@ -38,7 +38,6 @@ interface GameStore {
 
   
   currentResult: AlgorithmResult | null;
-  comparisonResults: Map<Algorithm, AlgorithmResult>;
 
   
   viewMode: ViewMode;
@@ -74,8 +73,6 @@ interface GameStore {
   stopAlgorithm: () => void;
 
   setCurrentResult: (result: AlgorithmResult | null) => void;
-  addComparisonResult: (algorithm: Algorithm, result: AlgorithmResult) => void;
-  clearComparisonResults: () => void;
 
   setViewMode: (mode: ViewMode) => void;
   setSelectedAlgorithmsForComparison: (algorithms: Algorithm[]) => void;
@@ -110,7 +107,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
   shouldStop: false,
 
   currentResult: null,
-  comparisonResults: new Map(),
 
   viewMode: "single",
   selectedAlgorithmsForComparison: [],
@@ -131,7 +127,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
       endPoint: null,
       waypoints: [],
       currentResult: null,
-      comparisonResults: new Map(),
       history: [],
       historyIndex: -1,
     });
@@ -146,7 +141,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
       endPoint: null,
       waypoints: [],
       currentResult: null,
-      comparisonResults: new Map(),
     });
   },
 
@@ -194,15 +188,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   setCurrentResult: (result) => set({ currentResult: result }),
-
-  addComparisonResult: (algorithm, result) => {
-    const { comparisonResults } = get();
-    const newResults = new Map(comparisonResults);
-    newResults.set(algorithm, result);
-    set({ comparisonResults: newResults });
-  },
-
-  clearComparisonResults: () => set({ comparisonResults: new Map() }),
 
   setViewMode: (mode) => set({ viewMode: mode }),
   setSelectedAlgorithmsForComparison: (algorithms) =>

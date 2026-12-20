@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Pathfinder - Algorithm Visualizer",
-  description: "Interactive pathfinding visualizer with multiple algorithms (A*, Dijkstra, BFS, DFS, Greedy Best-First, Bidirectional), waypoint support, maze generators, and real-time algorithm comparison.",
+  description: "Interactive pathfinding visualizer with multiple algorithms (A*, Dijkstra, BFS, DFS, Greedy Best-First, Bidirectional), waypoint support, maze generators, and live run metrics.",
   authors: [{ name: "Jakub Krasuski" }],
   keywords: ["pathfinding", "algorithm visualizer", "A*", "Dijkstra", "BFS", "DFS", "maze generator"],
   icons: {

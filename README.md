@@ -1,6 +1,6 @@
 # 🎮 Pathfinder - Interactive Algorithm Visualizer
 
-Interactive pathfinding visualizer with multiple algorithms, waypoint support, maze generators, and real-time algorithm comparison. Built with Next.js, TypeScript, and Canvas API.
+Interactive pathfinding visualizer with multiple algorithms, waypoint support, maze generators, and live run metrics. Built with Next.js, TypeScript, and Canvas API.
 
 ![Dark Mode](screenshots/dark-mode.png)
 
@@ -23,7 +23,7 @@ Interactive pathfinding visualizer with multiple algorithms, waypoint support, m
 - ⚖️ **Weighted Nodes** - Add costs to specific cells (5x cost)
 - 🎨 **Dark/Light Mode** - Fully themed UI with smooth transitions
 - 🎬 **Animation Speed Control** - Adjust visualization speed in real-time
-- 🔄 **Algorithm Comparison** - Compare multiple algorithms side-by-side
+- 📊 **Run Statistics** - Track nodes explored, path length, execution time, and efficiency for each visualization run
 
 
 ## 🚀 Getting Started
